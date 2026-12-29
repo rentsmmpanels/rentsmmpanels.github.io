@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Child panel in SMM: what it is and when it pays off</title>
+<meta name="description" content="What an SMM child panel is, how orders flow to the main panel, when it pays off, its limits, and how it compares with a reseller API account and a full panel.">
+<link rel="canonical" href="https://rentsmmpanels.github.io/child-panel.html">
+<link rel="icon" href="logo.png" type="image/png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Child panel in SMM: what it is and when it pays off">
+<meta property="og:description" content="What an SMM child panel is, how orders flow to the main panel, when it pays off, its limits, and how it compares with a reseller API account and a full panel.">
+<meta property="og:url" content="https://rentsmmpanels.github.io/child-panel.html">
+<meta property="og:image" content="https://rentsmmpanels.github.io/logo.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Child panel in SMM: what it is and when it pays off", "url": "https://rentsmmpanels.github.io/child-panel.html", "inLanguage": "en", "dateModified": "2026-12-29", "publisher": {"@type": "Organization", "name": "Rentsmmpanels", "url": "https://rentsmmpanels.com/", "logo": "https://rentsmmpanels.github.io/logo.png"}}
+</script>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">SMM Panel API</a>
+  <nav>
+    <a href="./">API reference</a>
+    <a href="start.html">How to start a panel</a>
+    <a href="guides.html">Guides</a>
+    <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<h1>Child panel in SMM: what it is and when it pays off</h1>
+<p class="lead">A child panel is a small SMM panel on its own domain that takes every service from one main panel through the API. Your clients see your brand and your prices; the main panel does the delivery.</p>
+<h2>How a child panel works</h2>
+<ul>
+  <li>The child panel has one provider: the main panel. Its services, with your prices on top, are the child panel's price list.</li>
+  <li>When a client orders, the child panel sends the order to the main panel with the standard <code>add</code> call and follows it with <code>status</code>. Nothing is done by hand.</li>
+  <li>You keep a balance at the main panel. Each order is paid from it at the main panel's price; the client pays you your price.</li>
+</ul>
+
+<h2>When it pays off</h2>
+<ul>
+  <li>You already have an audience: a Telegram channel, a community or regular clients who buy from you by hand.</li>
+  <li>One main panel covers the services your clients need, at prices that leave you a margin.</li>
+  <li>You want your own brand and domain without testing providers and running a server.</li>
+</ul>
+
+<h2>The limits to know</h2>
+<ul>
+  <li><strong>One provider.</strong> If the main panel raises prices or a service breaks, you feel it at once.</li>
+  <li><strong>Its rules are your rules.</strong> Refill and cancel work only where the main panel allows them.</li>
+  <li><strong>Leaving.</strong> Ask whether you can export your client list and balances if you later move to a full panel.</li>
+</ul>
+
+<h2>Child panel, reseller account or full panel</h2>
+<div class="wrap"><table>
+<tr><th>Option</th><th>What you get</th><th>Providers</th></tr>
+<tr><td>Reseller API account</td><td>An API key at someone's panel. You build the shop yourself.</td><td>That panel</td></tr>
+<tr><td>Child panel</td><td>A ready shop on your domain on top of one main panel.</td><td>One main panel</td></tr>
+<tr><td>Full panel</td><td>Your own panel with any number of providers, payments and staff.</td><td>Any</td></tr>
+</table></div>
+
+<h2>If you run the main panel</h2>
+<p>Child panels are how small resellers become steady volume: each one sends you orders every day through the API. Set a monthly fee for a child panel, keep your API stable, and publish clear refill and cancel rules. The <a href="./">API reference</a> lists the calls a child panel makes.</p>
+<div class="cta">
+  <h2>Run it on Rentsmmpanels</h2>
+  <p>Rentsmmpanels lets you switch on <a href="https://rentsmmpanels.com/child-panel" style="color:#fff">child panels</a> for your resellers and set their monthly fee, or rent a full panel on your own domain from $3 a month with 7 days free.</p>
+  <a class="button" href="https://rentsmmpanels.com/child-panel">See how child panels work</a>
+</div>
+</main>
+<footer><div class="bar">
+  <span>Made by <a href="https://rentsmmpanels.com/">Rentsmmpanels</a>. Code on <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>, MIT license.</span>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drip-feed orders in SMM panels: runs and interval explained</title>
+<meta name="description" content="How drip-feed orders work in the SMM panel API v2: the runs and interval fields, how the total quantity and the charge are counted, and when drip-feed is worth using.">
+<link rel="canonical" href="https://rentsmmpanels.github.io/drip-feed.html">
+<link rel="icon" href="logo.png" type="image/png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Drip-feed orders in SMM panels: runs and interval explained">
+<meta property="og:description" content="How drip-feed orders work in the SMM panel API v2: the runs and interval fields, how the total quantity and the charge are counted, and when drip-feed is worth using.">
+<meta property="og:url" content="https://rentsmmpanels.github.io/drip-feed.html">
+<meta property="og:image" content="https://rentsmmpanels.github.io/logo.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Drip-feed orders in SMM panels: runs and interval explained", "url": "https://rentsmmpanels.github.io/drip-feed.html", "inLanguage": "en", "dateModified": "2026-12-29", "publisher": {"@type": "Organization", "name": "Rentsmmpanels", "url": "https://rentsmmpanels.com/", "logo": "https://rentsmmpanels.github.io/logo.png"}}
+</script>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">SMM Panel API</a>
+  <nav>
+    <a href="./">API reference</a>
+    <a href="start.html">How to start a panel</a>
+    <a href="guides.html">Guides</a>
+    <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<h1>Drip-feed orders in SMM panels: runs and interval explained</h1>
+<p class="lead">Drip-feed splits one order into several smaller deliveries with a pause between them, so that growth looks gradual instead of arriving all at once.</p>
+<h2>The two extra fields</h2>
+<p>A drip-feed order is a normal <code>add</code> call with two more fields:</p>
+<ul>
+  <li><code>runs</code>: how many deliveries to make.</li>
+  <li><code>interval</code>: how many minutes to wait between them.</li>
+</ul>
+<pre><code>curl -X POST https://yourpanel.com/api/v2 \
+  -d key=YOUR_API_KEY -d action=add \
+  -d service=1 -d link=https://instagram.com/example \
+  -d quantity=500 -d runs=4 -d interval=60</code></pre>
+
+<h2>What the numbers mean</h2>
+<p>In most panels <code>quantity</code> is the size of each run, so the order above delivers 500 four times, an hour apart: 2,000 in total. The charge is for the total, so the balance must cover all runs. Check your panel's own limits for runs and interval before you build a form around them.</p>
+
+<h2>Which services allow it</h2>
+<p>Only some services support drip-feed. The <code>services</code> list of many panels says so for each service; if a panel does not, a drip-feed order for an unsupported service comes back with an error. Comments and packages are usually not drip-fed.</p>
+
+<h2>When it is worth using</h2>
+<ul>
+  <li>Views and likes on a new post that should grow over a day rather than in ten minutes.</li>
+  <li>Large follower orders that you prefer to spread over several days.</li>
+  <li>Regular top-ups for clients who want steady growth on one link.</li>
+</ul>
+<p>For ongoing growth on every new post of a channel, many panels offer subscriptions instead: the panel watches the channel and orders for each new post by itself.</p>
+
+<h2>Following a drip-feed order</h2>
+<p>Ask for its status as for any other order. Some panels show the progress of the runs; others report the parent order and create a child order per run. Keep the number that <code>add</code> returned and read the answer of your panel once with a small test order.</p>
+<div class="cta">
+  <h2>Run it on Rentsmmpanels</h2>
+  <p>Panels on Rentsmmpanels take drip-feed orders on the site and through the API, along with subscriptions for Telegram channels, on your own domain from $3 a month.</p>
+  <a class="button" href="https://rentsmmpanels.com/">Start a panel</a>
+</div>
+</main>
+<footer><div class="bar">
+  <span>Made by <a href="https://rentsmmpanels.com/">Rentsmmpanels</a>. Code on <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>, MIT license.</span>
+</div></footer>
+</body>
+</html>

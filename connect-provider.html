@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to connect a provider to your SMM panel by API</title>
+<meta name="description" content="Step by step: get the provider&#x27;s API address and key, import services, set your prices, test orders and keep statuses, refills and balances in sync.">
+<link rel="canonical" href="https://rentsmmpanels.github.io/connect-provider.html">
+<link rel="icon" href="logo.png" type="image/png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to connect a provider to your SMM panel by API">
+<meta property="og:description" content="Step by step: get the provider&#x27;s API address and key, import services, set your prices, test orders and keep statuses, refills and balances in sync.">
+<meta property="og:url" content="https://rentsmmpanels.github.io/connect-provider.html">
+<meta property="og:image" content="https://rentsmmpanels.github.io/logo.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "How to connect a provider to your SMM panel by API", "url": "https://rentsmmpanels.github.io/connect-provider.html", "inLanguage": "en", "dateModified": "2026-12-29", "publisher": {"@type": "Organization", "name": "Rentsmmpanels", "url": "https://rentsmmpanels.com/", "logo": "https://rentsmmpanels.github.io/logo.png"}}
+</script>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">SMM Panel API</a>
+  <nav>
+    <a href="./">API reference</a>
+    <a href="start.html">How to start a panel</a>
+    <a href="guides.html">Guides</a>
+    <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<h1>How to connect a provider to your SMM panel by API</h1>
+<p class="lead">A provider is another panel that delivers the orders you sell. Almost every provider answers the same API v2, so connecting one takes minutes; testing it properly takes a few days.</p>
+<h2>1. Get the address and the key</h2>
+<p>Open an account at the provider, top up a small amount, and copy two things from its API page: the API address (usually ending in <code>/api/v2</code>) and your API key. Keep the key private: anyone with it can spend your balance there.</p>
+
+<h2>2. Add the provider to your panel</h2>
+<p>In the admin area of your panel, add a provider with that address and key. A good panel checks the connection right away by asking for <code>balance</code>; if you see the provider's balance, the key works.</p>
+
+<h2>3. Import the services you want</h2>
+<p>Your panel reads the provider's list with <code>services</code>. Import only what you plan to sell, give each service a clear name and description, and keep the provider's service number next to it so that orders go to the right place.</p>
+
+<h2>4. Set your prices</h2>
+<p>Start from the provider's <code>rate</code> per 1000 and add a margin that covers payment fees and refunds. Many panels let you set a markup in percent for a whole provider and change single services by hand.</p>
+
+<h2>5. Test before you sell</h2>
+<ul>
+  <li>Place a small order for each service on a test link.</li>
+  <li>Watch the start time, the speed and the drop over a few days.</li>
+  <li>Try refill and cancel on services that claim to support them.</li>
+</ul>
+
+<h2>6. Keep things in sync</h2>
+<ul>
+  <li>Your panel asks for statuses with <code>status</code>, ideally in batches of up to 100.</li>
+  <li>Rates change: compare your prices with the provider's every week.</li>
+  <li>Watch the provider balance. When it runs out, new orders fail; a low-balance alert saves you from angry tickets.</li>
+  <li>Connect a second provider for your best sellers, so one outage does not stop your shop.</li>
+</ul>
+<p>Every call above is described in the <a href="./">API reference</a>.</p>
+<div class="cta">
+  <h2>Run it on Rentsmmpanels</h2>
+  <p>On Rentsmmpanels you add any number of providers by API, import their services with your markup, and see profit and provider balances on one screen. Try the <a href="https://rentsmmpanels.com/demo" style="color:#fff">live demo</a>.</p>
+  <a class="button" href="https://rentsmmpanels.com/">Start a panel</a>
+</div>
+</main>
+<footer><div class="bar">
+  <span>Made by <a href="https://rentsmmpanels.com/">Rentsmmpanels</a>. Code on <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>, MIT license.</span>
+</div></footer>
+</body>
+</html>

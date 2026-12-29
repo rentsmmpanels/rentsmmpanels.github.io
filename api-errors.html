@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMM panel API errors: what each message means and what to do</title>
+<meta name="description" content="The error messages that SMM panel APIs return, from Invalid API key to quantity limits and duplicate links, what causes each one and how to handle it in your code.">
+<link rel="canonical" href="https://rentsmmpanels.github.io/api-errors.html">
+<link rel="icon" href="logo.png" type="image/png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SMM panel API errors: what each message means and what to do">
+<meta property="og:description" content="The error messages that SMM panel APIs return, from Invalid API key to quantity limits and duplicate links, what causes each one and how to handle it in your code.">
+<meta property="og:url" content="https://rentsmmpanels.github.io/api-errors.html">
+<meta property="og:image" content="https://rentsmmpanels.github.io/logo.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "SMM panel API errors: what each message means and what to do", "url": "https://rentsmmpanels.github.io/api-errors.html", "inLanguage": "en", "dateModified": "2026-12-29", "publisher": {"@type": "Organization", "name": "Rentsmmpanels", "url": "https://rentsmmpanels.com/", "logo": "https://rentsmmpanels.github.io/logo.png"}}
+</script>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">SMM Panel API</a>
+  <nav>
+    <a href="./">API reference</a>
+    <a href="start.html">How to start a panel</a>
+    <a href="guides.html">Guides</a>
+    <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<h1>SMM panel API errors: what each message means and what to do</h1>
+<p class="lead">When a request to an SMM panel goes wrong, most panels answer with JSON that holds one field, <code>error</code>. The wording differs a little between panels, but the causes are always the same few.</p>
+<h2>Problems with the request as a whole</h2>
+<div class="wrap"><table>
+<tr><th>Typical message</th><th>Cause</th><th>What to do</th></tr>
+<tr><td>Invalid API key</td><td>Wrong key, a stray space, or the key was regenerated in the panel.</td><td>Copy the key again from the panel's API page. Never retry in a loop.</td></tr>
+<tr><td>Incorrect request</td><td>A required field is missing or the action is unknown.</td><td>Check the action name and the fields it needs in the <a href="./">reference</a>.</td></tr>
+<tr><td>Not enough funds on balance</td><td>The charge is larger than the balance.</td><td>Top up, or check the balance with <code>action=balance</code> before large orders.</td></tr>
+</table></div>
+
+<h2>Problems with an order</h2>
+<div class="wrap"><table>
+<tr><th>Typical message</th><th>Cause</th><th>What to do</th></tr>
+<tr><td>Incorrect service ID</td><td>The service was removed or switched off.</td><td>Refresh your copy of <code>services</code> and hide the service.</td></tr>
+<tr><td>Quantity less than minimal / more than maximal</td><td>The quantity is outside <code>min</code> and <code>max</code>.</td><td>Validate quantities against the service before you send them.</td></tr>
+<tr><td>You have an active order with this link</td><td>Many panels refuse a second order for the same link and service until the first one ends.</td><td>Wait for the first order, or let the client choose another service.</td></tr>
+<tr><td>Incorrect order ID</td><td>The order number is wrong or belongs to another account.</td><td>In multi-status, refill and cancel answers this comes per order; handle it next to that order.</td></tr>
+</table></div>
+
+<h2>When the answer is not JSON at all</h2>
+<p>An HTML page instead of JSON usually means a protection page, a maintenance page or a wrong address (for example <code>/api</code> instead of <code>/api/v2</code>). Treat it as a temporary failure: wait and retry later, and alert yourself if it lasts.</p>
+
+<h2>Handle errors by field, not by text</h2>
+<ul>
+  <li>Check whether the answer has an <code>error</code> field; do not match on the exact sentence.</li>
+  <li>Retry only temporary failures (timeouts, HTML pages), with a growing pause. Never retry <code>add</code> blindly: you may place the order twice.</li>
+  <li>Log the panel's message with the request, without the key.</li>
+</ul>
+<p>The free <a href="https://github.com/rentsmmpanels/smm-panel-api">clients for PHP, Python and Node.js</a> already turn an <code>error</code> answer or a non-JSON answer into an exception with the panel's message.</p>
+<div class="cta">
+  <h2>Run it on Rentsmmpanels</h2>
+  <p>Panels on Rentsmmpanels answer this API to your resellers and use it to talk to your providers, with orders that did not reach a provider flagged in the admin area.</p>
+  <a class="button" href="https://rentsmmpanels.com/">Start a panel</a>
+</div>
+</main>
+<footer><div class="bar">
+  <span>Made by <a href="https://rentsmmpanels.com/">Rentsmmpanels</a>. Code on <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>, MIT license.</span>
+</div></footer>
+</body>
+</html>
