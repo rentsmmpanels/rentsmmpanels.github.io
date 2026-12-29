@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMM Panel API v2: reference and free clients for PHP, Python, Node.js</title>
+<meta name="description" content="Reference of the SMM panel API v2 used by most panels: services, add, status, refill, cancel, balance, with answers, errors and free clients for PHP, Python and Node.js.">
+<link rel="canonical" href="https://rentsmmpanels.github.io/">
+<link rel="icon" href="logo.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SMM Panel API v2: reference and free clients">
+<meta property="og:description" content="Every action of the common SMM panel API with examples, and free clients for PHP, Python and Node.js.">
+<meta property="og:url" content="https://rentsmmpanels.github.io/">
+<meta property="og:image" content="https://rentsmmpanels.github.io/logo.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"SMM Panel API v2: reference and free clients","url":"https://rentsmmpanels.github.io/","inLanguage":"en","dateModified":"2026-12-29","publisher":{"@type":"Organization","name":"Rentsmmpanels","url":"https://rentsmmpanels.com/","logo":"https://rentsmmpanels.github.io/logo.png"}}
+</script>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">SMM Panel API</a>
+  <nav>
+    <a href="./" aria-current="page">API reference</a>
+    <a href="start.html">How to start a panel</a>
+    <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<h1>SMM Panel API v2: reference and free clients</h1>
+<p class="lead">Most SMM panels answer the same API: one address, usually <code>/api/v2</code>, that takes your key and an action and answers in JSON. Panels in the Perfect Panel format use it, and so do the panels hosted on <a href="https://rentsmmpanels.com/">Rentsmmpanels</a>. This page lists every action with its parameters and answers, and links to free clients for PHP, Python and Node.js.</p>
+
+<div class="toc"><strong>On this page</strong>
+<ol>
+  <li><a href="#basics">Address, key and format</a></li>
+  <li><a href="#services">services: list of services</a></li>
+  <li><a href="#add">add: new order</a></li>
+  <li><a href="#status">status: order status</a></li>
+  <li><a href="#refill">refill and refill_status</a></li>
+  <li><a href="#cancel">cancel: cancel orders</a></li>
+  <li><a href="#balance">balance</a></li>
+  <li><a href="#errors">Errors</a></li>
+  <li><a href="#clients">Clients for PHP, Python and Node.js</a></li>
+  <li><a href="#faq">Questions</a></li>
+</ol></div>
+
+<h2 id="basics">Address, key and format</h2>
+<p>Send every request as <code>POST</code> with form fields (<code>application/x-www-form-urlencoded</code>) to the API address of the panel, for example <code>https://yourpanel.com/api/v2</code>. Two fields go with every request:</p>
+<div class="wrap"><table>
+<tr><th>Field</th><th>What it is</th></tr>
+<tr><td><code>key</code></td><td>Your API key. You find it on the API page of your account in the panel.</td></tr>
+<tr><td><code>action</code></td><td>What to do: <code>services</code>, <code>add</code>, <code>status</code>, <code>refill</code>, <code>refill_status</code>, <code>cancel</code> or <code>balance</code>.</td></tr>
+</table></div>
+<pre><code>curl -X POST https://yourpanel.com/api/v2 \
+  -d key=YOUR_API_KEY \
+  -d action=balance</code></pre>
+<p>The answer is JSON. Prices come as strings with a point before the decimals, in the currency of your account.</p>
+
+<h2 id="services">services: list of services</h2>
+<p>Parameters: only <code>key</code> and <code>action=services</code>.</p>
+<pre><code>[
+  {
+    "service": 1,
+    "name": "Instagram Followers",
+    "type": "Default",
+    "category": "Instagram",
+    "rate": "0.90",
+    "min": "50",
+    "max": "10000",
+    "refill": true,
+    "cancel": true
+  }
+]</code></pre>
+<p><code>rate</code> is the price for 1000. <code>type</code> tells which fields an order of this service takes: <code>Default</code>, <code>Custom Comments</code> or <code>Package</code>. <code>refill</code> and <code>cancel</code> say whether the service allows them.</p>
+
+<h2 id="add">add: new order</h2>
+<div class="wrap"><table>
+<tr><th>Service type</th><th>Fields</th></tr>
+<tr><td>Default</td><td><code>service</code>, <code>link</code>, <code>quantity</code></td></tr>
+<tr><td>Default with drip-feed</td><td>the same, plus <code>runs</code> (how many parts) and <code>interval</code> (minutes between them)</td></tr>
+<tr><td>Custom Comments</td><td><code>service</code>, <code>link</code>, <code>comments</code> (one comment per line)</td></tr>
+<tr><td>Package</td><td><code>service</code>, <code>link</code></td></tr>
+</table></div>
+<pre><code>curl -X POST https://yourpanel.com/api/v2 \
+  -d key=YOUR_API_KEY -d action=add \
+  -d service=1 -d link=https://instagram.com/example -d quantity=1000</code></pre>
+<pre><code>{ "order": 23501 }</code></pre>
+<p>Keep the order number: you need it for status, refill and cancel. The panel takes the charge from your balance when it accepts the order.</p>
+
+<h2 id="status">status: order status</h2>
+<p>One order: <code>order=23501</code>.</p>
+<pre><code>{
+  "charge": "0.27",
+  "start_count": "3572",
+  "status": "Partial",
+  "remains": "157",
+  "currency": "USD"
+}</code></pre>
+<p>Several orders at once: <code>orders=23501,23502,10</code>, up to 100 numbers. The answer is keyed by order number, and an order that the panel cannot find gets its own error:</p>
+<pre><code>{
+  "23501": { "charge": "0.27", "start_count": "3572", "status": "Partial", "remains": "157", "currency": "USD" },
+  "10": { "error": "Incorrect order ID" }
+}</code></pre>
+<p>Statuses: <code>Pending</code>, <code>Processing</code>, <code>In progress</code>, <code>Completed</code>, <code>Partial</code> (part was delivered, the rest refunded) and <code>Canceled</code>.</p>
+
+<h2 id="refill">refill and refill_status</h2>
+<p>Ask for a refill of an order whose service allows it: <code>action=refill</code> with <code>order=23501</code>, or with <code>orders=1,2,3</code> for several.</p>
+<pre><code>{ "refill": 1 }
+
+[
+  { "order": 1, "refill": 1 },
+  { "order": 2, "refill": { "error": "Incorrect order ID" } }
+]</code></pre>
+<p>Then check it: <code>action=refill_status</code> with <code>refill=1</code>, or <code>refills=1,2</code>.</p>
+<pre><code>{ "status": "Completed" }
+
+[
+  { "refill": 1, "status": "Completed" },
+  { "refill": 2, "status": "Pending" }
+]</code></pre>
+
+<h2 id="cancel">cancel: cancel orders</h2>
+<p><code>action=cancel</code> with <code>orders=9,2</code>. An order can be canceled while it has not started and its service allows it.</p>
+<pre><code>[
+  { "order": 9, "cancel": 1 },
+  { "order": 2, "cancel": { "error": "Incorrect order ID" } }
+]</code></pre>
+
+<h2 id="balance">balance</h2>
+<pre><code>{ "balance": "100.84", "currency": "USD" }</code></pre>
+
+<h2 id="errors">Errors</h2>
+<p>When the whole request is wrong, the answer is one object with <code>error</code>:</p>
+<pre><code>{ "error": "Invalid API key" }
+{ "error": "Incorrect request" }
+{ "error": "Not enough funds on balance" }</code></pre>
+<p>The wording differs a little from panel to panel, so check for the <code>error</code> field rather than for a given text. In answers about several orders, an error stays next to its own order, as above.</p>
+
+<h2 id="clients">Clients for PHP, Python and Node.js</h2>
+<p>The <a href="https://github.com/rentsmmpanels/smm-panel-api">smm-panel-api</a> repository has one small file for each language, with no dependencies, and tests against a fake panel. MIT license.</p>
+<h3>PHP</h3>
+<pre><code>&lt;?php
+require 'SmmPanelApi.php';
+
+$api = new SmmPanelApi('https://yourpanel.com/api/v2', 'YOUR_API_KEY');
+$order = $api->add(['service' => 1, 'link' => 'https://instagram.com/example', 'quantity' => 1000]);
+$status = $api->status($order['order']);
+$many = $api->multiStatus([23501, 23502]);</code></pre>
+<h3>Python</h3>
+<pre><code>from smm_panel_api import SmmPanelApi, SmmPanelApiError
+
+api = SmmPanelApi("https://yourpanel.com/api/v2", "YOUR_API_KEY")
+try:
+    order = api.add(1, "https://instagram.com/example", 1000)
+    print(api.status(order["order"]))
+except SmmPanelApiError as error:
+    print("The panel said:", error)</code></pre>
+<h3>Node.js</h3>
+<pre><code>import { SmmPanelApi } from 'smm-panel-api';
+
+const api = new SmmPanelApi('https://yourpanel.com/api/v2', 'YOUR_API_KEY');
+const { order } = await api.add({ service: 1, link: 'https://instagram.com/example', quantity: 1000 });
+console.log(await api.status(order));</code></pre>
+
+<h2 id="faq">Questions</h2>
+<h3>Which panels answer this API?</h3>
+<p>Most of them: panels in the Perfect Panel format, many panels on their own scripts, and every panel on <a href="https://rentsmmpanels.com/smm-panel-api">Rentsmmpanels</a>. A child panel takes services from its main panel through this same API.</p>
+<h3>How do I connect one panel to another as a provider?</h3>
+<p>In the panel that resells, add a provider with the other panel's API address and your key there. The panel then reads <code>services</code>, sends orders with <code>add</code> and follows them with <code>status</code>.</p>
+<h3>How often may I ask for statuses?</h3>
+<p>Each panel sets its own limits. Asking for up to 100 orders in one request every few minutes is gentler than one request per order.</p>
+
+<div class="cta">
+  <h2>Run a panel of your own</h2>
+  <p>Rentsmmpanels gives you a ready SMM panel on your own domain: providers by this API, payments, child panels for your resellers and updates included. From $3 a month, 7 days free.</p>
+  <a class="button" href="https://rentsmmpanels.com/">Start a panel</a>
+</div>
+</main>
+<footer><div class="bar">
+  <span>Made by <a href="https://rentsmmpanels.com/">Rentsmmpanels</a>. Code on <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>, MIT license.</span>
+</div></footer>
+</body>
+</html>
