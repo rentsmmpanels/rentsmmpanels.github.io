@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMM panel price and profit calculator</title>
+<meta name="description" content="Free calculator for SMM panel owners: enter the provider rate per 1000 and your markup to see your price, the minimum markup that covers payment fees, and your monthly profit.">
+<link rel="canonical" href="https://rentsmmpanels.github.io/calculator.html">
+<link rel="icon" href="logo.png" type="image/png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SMM panel price and profit calculator">
+<meta property="og:description" content="Free calculator for SMM panel owners: enter the provider rate per 1000 and your markup to see your price, the minimum markup that covers payment fees, and your monthly profit.">
+<meta property="og:url" content="https://rentsmmpanels.github.io/calculator.html">
+<meta property="og:image" content="https://rentsmmpanels.github.io/logo.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "SMM panel price and profit calculator", "url": "https://rentsmmpanels.github.io/calculator.html", "inLanguage": "en", "dateModified": "2026-12-29", "publisher": {"@type": "Organization", "name": "Rentsmmpanels", "url": "https://rentsmmpanels.com/", "logo": "https://rentsmmpanels.github.io/logo.png"}}
+</script>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">SMM Panel API</a>
+  <nav>
+    <a href="./">API reference</a>
+    <a href="start.html">How to start a panel</a>
+    <a href="guides.html">Guides</a>
+    <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<h1>SMM panel price and profit calculator</h1>
+<p class="lead">Enter the provider's rate and your markup to see your price per 1000 and what a month of orders leaves you after the provider, refunds, payment fees and the panel itself.</p>
+<style>
+.calc-box { background: #fff; border: 1px solid #e3e8f2; border-radius: 12px; padding: 20px; max-width: 640px; }
+.calc-box form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0 0 16px; }
+.calc-box label { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.calc-box input { font: inherit; padding: 8px 10px; border: 1px solid #cfd6e4; border-radius: 8px; }
+.calc-box dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; padding: 16px; background: #f7f9fd; border-radius: 10px; }
+.calc-box dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.calc-box dd.pos { color: #11845b; }
+.calc-box dd.neg { color: #c0392b; }
+@media (max-width: 520px) { .calc-box form { grid-template-columns: 1fr; } }
+</style>
+<div class="calc-box">
+<form id="f">
+  <label>Provider rate per 1000, $ <input id="rate" type="number" min="0" step="0.01" value="0.90"></label>
+  <label>Your markup, % <input id="markup" type="number" min="0" step="1" value="60"></label>
+  <label>Payment fee, % <input id="fee" type="number" min="0" max="99" step="0.1" value="3"></label>
+  <label>Partial and canceled, % of units <input id="refunds" type="number" min="0" max="100" step="1" value="5"></label>
+  <label>Orders per month <input id="orders" type="number" min="0" step="1" value="300"></label>
+  <label>Average order, units <input id="qty" type="number" min="1" step="1" value="1000"></label>
+  <label>Panel costs per month, $ <input id="fixed" type="number" min="0" step="1" value="7"></label>
+</form>
+<dl id="out"></dl>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const num = (id) => Math.max(0, parseFloat($(id).value) || 0);
+const usd = (v) => (v < 0 ? '−$' : '$') + Math.abs(v).toFixed(2);
+
+function render() {
+  const rate = num('rate');
+  const markup = num('markup') / 100;
+  const fee = Math.min(num('fee'), 99) / 100;
+  const delivered = 1 - Math.min(num('refunds'), 100) / 100;
+  const thousands = (num('orders') * num('qty') * delivered) / 1000; // delivered units, in thousands
+  const price = rate * (1 + markup);
+  const revenue = price * thousands;
+  const cost = rate * thousands;
+  const fees = revenue * fee;
+  const profit = revenue - cost - fees - num('fixed');
+  const minMarkup = (fee / (1 - fee)) * 100;
+  const rows = [
+    ['Your price per 1000', usd(price)],
+    ['Minimum markup to cover the payment fee', minMarkup.toFixed(1) + '%'],
+    ['Revenue per month', usd(revenue)],
+    ['Paid to the provider', usd(cost)],
+    ['Payment fees', usd(fees)],
+    ['Profit per month', usd(profit)],
+  ];
+  $('out').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  $('out').lastElementChild.className = profit < 0 ? 'neg' : 'pos';
+}
+
+document.querySelectorAll('#f input').forEach((input) => input.addEventListener('input', render));
+render();
+</script>
+
+<h2>How the numbers are counted</h2>
+<ul>
+  <li>Your price per 1000 is the provider rate plus your markup.</li>
+  <li>Units that were not delivered, in Partial and Canceled orders, go back to the client's balance, and the provider returns its cost for them, so they count neither as revenue nor as cost.</li>
+  <li>The payment fee is taken on the money you keep. The smallest markup that covers it is fee &divide; (1 &minus; fee): about 3.1% for a 3% fee.</li>
+  <li>Panel costs are what you pay each month for the panel itself.</li>
+</ul>
+<p>Rates are per 1000 units, as in the <code>services</code> answer of the <a href="./">SMM panel API v2</a>. Setting prices on imported services is covered in <a href="connect-provider.html">How to connect a provider</a>.</p>
+<div class="cta">
+  <h2>Run it on Rentsmmpanels</h2>
+  <p>Rentsmmpanels hosts SMM panels on your own domain from $3 a month, with 7 days free. See the admin side in the <a href="https://rentsmmpanels.com/demo" style="color:#fff">live demo</a>.</p>
+  <a class="button" href="https://rentsmmpanels.com/">Start a panel</a>
+</div>
+</main>
+<footer><div class="bar">
+  <span>Made by <a href="https://rentsmmpanels.com/">Rentsmmpanels</a>. Code on <a href="https://github.com/rentsmmpanels/smm-panel-api">GitHub</a>, MIT license.</span>
+</div></footer>
+</body>
+</html>
